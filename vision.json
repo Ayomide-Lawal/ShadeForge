@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "createdAt": "2026-05-03T00:00:00Z",
+    "updatedAt": "2026-05-03T00:00:00Z",
+    "version": "1.0",
+    "plaidVersion": "1.0"
+  },
+  "creator": {
+    "name": "Ayo",
+    "expertise": "Frontend development, game design, UX, and Destiny 2 veteran",
+    "background": "I've felt the frustration of staring at shaders for 20 minutes going nowhere, unsure of my Guardian's aesthetic identity. Combined with a design eye and the technical skills to build the solution, I decided to create the tool I always wished existed in the Destiny 2 fashion space."
+  },
+  "purpose": {
+    "whoYouHelp": "Destiny 2 players who care about fashion but get overwhelmed by the transmog and shader system — from casual players with decision fatigue to dedicated fashion enthusiasts and community creators",
+    "problemYouSolve": "Destiny 2's fashion system is deep and overwhelming — too many options with no guidance. Players either copy others' looks (which never feel quite right), passively watch YouTube showcases with no way to save or recreate looks, or ask in Discord and get scattered opinions without a system.",
+    "desiredTransformation": "Before: A Guardian stares at shaders for 20 minutes, feeling generic and unsure. After: They describe a vibe, get a full cohesive AI-recommended look they're proud of — and over time, build a personal style portfolio that feels authentically theirs.",
+    "whyYou": "Ayo is a frontend developer, game designer, UX practitioner, and Destiny 2 veteran who built this because they felt this frustration personally. They have both the design eye to make it beautiful and the technical skills to build it right."
+  },
+  "product": {
+    "name": "Shadeforge",
+    "oneLiner": "Shadeforge is the AI-powered style companion for Destiny 2 — describe your vibe, build your look, and save your best Guardian fits.",
+    "howItWorks": "A user describes their desired aesthetic — 'dark void Hunter' or 'solar punk Warlock' — and Shadeforge's AI engine recommends a full armor set with per-slot shader suggestions and a style rationale. Users can save completed looks to their personal style vault organized by class and theme, or browse the community feed to discover and remix other Guardians' fits with one click.",
+    "keyCapabilities": [
+      "AI vibe-to-look engine — describe a mood or aesthetic, get a full Guardian outfit with shader recommendations",
+      "Personal style vault — save, organize, and revisit your best looks by class and theme",
+      "Community feed — discover other Guardians' fits and remix them into your own vault",
+      "Bungie API integration — real armor sets, shaders, and item data from the live D2 manifest",
+      "Shader mood system — AI-curated shader recommendations based on aesthetic keywords and color palettes"
+    ],
+    "platform": "web",
+    "marketDifferentiation": "Unlike Reddit threads, YouTube showcases, or Discord communities — all passive and ephemeral — Shadeforge is the first active, AI-powered fashion tool built specifically for Destiny 2. It's personal (understands your vibe), actionable (gives you a full look, not just inspiration), and persistent (your vault grows with you over time).",
+    "magicMoment": "A user types 'dark void Hunter' and within seconds Shadeforge shows a complete armor set with per-slot shader recommendations, a color palette preview, and a name for the aesthetic — making them feel instantly understood and inspired. They save it to their vault and it's theirs."
+  },
+  "audience": {
+    "primaryUser": "The Overwhelmed Casual — a Destiny 2 player who plays regularly and cares about looking good, but experiences decision fatigue when facing the transmog and shader system. They want guidance, not more options. They currently watch YouTube fashion showcases for inspiration and ask in Discord, but inspiration is fleeting and advice is scattered with no path to action.",
+    "secondaryUsers": [
+      "The Fashion Obsessive — already spends hours on their Guardian's look, needs proper tools to plan, document, and push their aesthetic further with AI assistance",
+      "The Content Creator / Community Member — shares looks on Reddit and Twitter, wants a dedicated platform to build reputation around their Guardian's style"
+    ],
+    "currentAlternatives": "YouTube fashion showcases for inspiration and Discord or LFG communities for advice — both passive, scattered, and dependent on other people's taste with no way to save, organize, or act on what they find",
+    "frustrations": "Inspiration is fleeting with no way to save or organize it; copied looks never feel like 'me'; too much passive scrolling with no clear path from inspiration to in-game action"
+  },
+  "business": {
+    "revenueModel": "free",
+    "initialGoal": "Ship a working MVP, validate the AI vibe-to-look feature so well that users share results on Reddit and Twitter, and seed a passionate community of 100-200 Guardians who give ongoing feedback — all within 90 days",
+    "sixMonthVision": "Shadeforge becomes the go-to fashion reference in the D2 community — featured in subreddits, mentioned by content creators, 5k+ active users — with a thriving library of community looks and a clear monetization path identified",
+    "constraints": "Solo builder, side project alongside work and life. Limited time requires a lean build and aggressive scoping. No budget constraints specified — free tier tools preferred.",
+    "goToMarket": "Target D2 fashion communities on Reddit (r/DestinyFashion), YouTube fashion showcase audiences, and Discord servers. Build in public, share the AI vibe-to-look feature as viral content, and cultivate early advocates among fashion-obsessed Guardians."
+  },
+  "feeling": {
+    "brandPersonality": "Clean and confident — the app is a gallery, not a show. The Guardian looks are the art, Shadeforge is the frame. Warm and knowledgeable with a dash of opinionated fashion taste — like a trusted fellow Guardian who has impeccable style and wants to help you find yours.",
+    "visualMood": "Minimal and clean — the UI steps back and lets Guardian looks be the visual star. Muted, neutral foundations with armor sets and shaders providing all the color and drama. The product gets out of the way.",
+    "toneOfVoice": "Warm and knowledgeable with a dash of opinionated fashion taste. Talks like a fellow Guardian who knows D2 inside out, occasionally offering a confident style opinion. Precise and purposeful when it speaks — never chatty, never cold.",
+    "antiPatterns": "Never cluttered or overwhelming — no more options than necessary on screen at once. Never generic — the product must feel unmistakably Destiny-native with real soul. Never tryhard — no forced gamer aesthetic, no skull icons, no excessive visual noise or hollow design clichés."
+  },
+  "techStack": {
+    "appType": "web",
+    "frontend": {
+      "choice": "Next.js",
+      "rationale": "Best ecosystem for web apps, strong Convex integration, SEO benefits for community discoverability, deploys cleanly to Vercel"
+    },
+    "backend": {
+      "choice": "Convex",
+      "rationale": "Real-time syncing for community features, zero backend boilerplate, built-in file storage, TypeScript end-to-end — ideal for a solo developer"
+    },
+    "database": {
+      "choice": "Convex Database",
+      "rationale": "Included with Convex, automatic indexing, reactive queries perfect for real-time community feed updates"
+    },
+    "auth": {
+      "choice": "Clerk",
+      "rationale": "Beautiful prebuilt auth UI, social logins including Discord (key for the D2 audience), fast setup on generous free tier"
+    },
+    "payments": {
+      "choice": "",
+      "rationale": "No payments in MVP — free community-first model. Monetization strategy to be defined post-launch based on user growth and engagement."
+    }
+  },
+  "tooling": {
+    "codingAgent": "claude-code"
+  }
+}
