@@ -1,0 +1,175 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useAction } from "convex/react";
+import { useUser } from "@clerk/nextjs";
+import { api } from "../../../../convex/_generated/api";
+import { PageContainer } from "@/components/layout/PageContainer";
+import { VibeInput } from "@/components/features/vibe/VibeInput";
+import { ClassSelector } from "@/components/features/vibe/ClassSelector";
+import {
+  RecommendationCard,
+  RecommendationCardSkeleton,
+} from "@/components/features/vibe/RecommendationCard";
+import { Button, useToast } from "@/components/ui";
+import type { GuardianClass, RecommendationResult } from "@/lib/types";
+
+const ACTION_TIMEOUT_MS = 12_000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("AI_TIMEOUT")), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+}
+
+function classifyError(err: unknown): string {
+  const message = err instanceof Error ? err.message : String(err);
+  if (message === "AI_TIMEOUT" || /timeout/i.test(message)) {
+    return "Taking too long. Try again.";
+  }
+  if (/come back in an hour|rate limit/i.test(message)) {
+    return "You've generated a lot of looks! Come back in an hour.";
+  }
+  if (/manifest is not yet populated/i.test(message)) {
+    return "The Bungie manifest hasn't been cached yet. Trigger manifest.fetchAndCache from the Convex dashboard, then try again.";
+  }
+  return "Our style AI is taking a break. Try again in a moment.";
+}
+
+export default function HomeClient() {
+  const generate = useAction(api.recommendations.generate);
+  const { isSignedIn } = useUser();
+  const { toast } = useToast();
+
+  const [vibeInput, setVibeInput] = useState("");
+  const [guardianClass, setGuardianClass] = useState<GuardianClass | null>(
+    null,
+  );
+  const [isLoading, setIsLoading] = useState(false);
+  const [recommendation, setRecommendation] =
+    useState<RecommendationResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const resultRef = useRef<HTMLDivElement>(null);
+
+  const canGenerate =
+    vibeInput.trim().length > 0 && guardianClass !== null && !isLoading;
+
+  const handleGenerate = useCallback(async () => {
+    if (!canGenerate || !guardianClass) return;
+    setIsLoading(true);
+    setError(null);
+    setRecommendation(null);
+    try {
+      const result = await withTimeout(
+        generate({ vibePrompt: vibeInput.trim(), guardianClass }),
+        ACTION_TIMEOUT_MS,
+      );
+      setRecommendation(result as RecommendationResult);
+    } catch (err) {
+      setError(classifyError(err));
+    } finally {
+      setIsLoading(false);
+    }
+  }, [canGenerate, generate, guardianClass, vibeInput]);
+
+  useEffect(() => {
+    if (recommendation && resultRef.current) {
+      resultRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [recommendation]);
+
+  const handleSave = () => {
+    if (!isSignedIn) return;
+    toast(
+      "Vault saving lands in Phase 2 — the look is still on screen.",
+      "default",
+    );
+  };
+
+  return (
+    <main className="min-h-screen pb-20">
+      <PageContainer>
+        <section className="mx-auto flex max-w-2xl flex-col items-stretch pt-12">
+          <header className="mb-10 text-center">
+            <h1 className="font-heading text-3xl text-ghost sm:text-4xl">
+              What&rsquo;s your Guardian&rsquo;s vibe?
+            </h1>
+            <p className="mt-2 text-mist">
+              Describe an aesthetic. Pick a class. Forge a look.
+            </p>
+          </header>
+
+          <VibeInput
+            value={vibeInput}
+            onChange={setVibeInput}
+            disabled={isLoading}
+            onSubmitShortcut={handleGenerate}
+          />
+
+          <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <ClassSelector
+              value={guardianClass}
+              onChange={setGuardianClass}
+              disabled={isLoading}
+            />
+            <Button
+              variant="primary"
+              onClick={handleGenerate}
+              disabled={!canGenerate}
+            >
+              {isLoading ? "Forging…" : "Generate"}
+            </Button>
+          </div>
+
+          {error ? (
+            <div
+              role="alert"
+              className="mt-8 rounded-card border border-crimson/40 bg-crimson/10 p-4 text-sm text-crimson"
+            >
+              <p>{error}</p>
+              <button
+                type="button"
+                onClick={handleGenerate}
+                disabled={isLoading || !guardianClass || !vibeInput.trim()}
+                className="mt-2 text-xs underline underline-offset-2 hover:text-ember disabled:opacity-50"
+              >
+                Retry
+              </button>
+            </div>
+          ) : null}
+
+          <div
+            ref={resultRef}
+            aria-live="polite"
+            aria-atomic="true"
+            className="mt-10 scroll-mt-24"
+          >
+            {isLoading ? <RecommendationCardSkeleton /> : null}
+            {recommendation && guardianClass && !isLoading ? (
+              <RecommendationCard
+                recommendation={recommendation}
+                guardianClass={guardianClass}
+                onSave={handleSave}
+                onTryAgain={handleGenerate}
+              />
+            ) : null}
+          </div>
+        </section>
+      </PageContainer>
+    </main>
+  );
+}

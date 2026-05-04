@@ -1,7 +1,7 @@
 "use client";
 
 import { ReactNode, useState } from "react";
-import { ConvexReactClient } from "convex/react";
+import { ConvexProvider, ConvexReactClient } from "convex/react";
 import { ConvexProviderWithClerk } from "convex/react-clerk";
 import { ClerkProvider, useAuth } from "@clerk/nextjs";
 import { ToastProvider } from "@/components/ui";
@@ -15,13 +15,26 @@ export function Providers({ children }: { children: ReactNode }) {
     convexUrl ? new ConvexReactClient(convexUrl) : null,
   );
 
-  if (!client || !clerkPublishableKey) {
+  if (!client) {
     if (typeof window !== "undefined") {
       console.warn(
-        "Convex/Clerk env vars are not set. Run `npx convex dev` and configure Clerk to enable auth + data.",
+        "NEXT_PUBLIC_CONVEX_URL is not set — run `npx convex dev` to provision a deployment.",
       );
     }
     return <ToastProvider>{children}</ToastProvider>;
+  }
+
+  if (!clerkPublishableKey) {
+    if (typeof window !== "undefined") {
+      console.warn(
+        "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY is not set — auth-gated features will be disabled.",
+      );
+    }
+    return (
+      <ConvexProvider client={client}>
+        <ToastProvider>{children}</ToastProvider>
+      </ConvexProvider>
+    );
   }
 
   return (

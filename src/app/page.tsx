@@ -1,14 +1,14 @@
-import { PageContainer } from "@/components/layout/PageContainer";
+"use client";
+
+import dynamic from "next/dynamic";
+
+// Skip SSR — the homepage uses Convex actions and Clerk's useUser, which
+// require providers that aren't safely available at build-time prerender.
+const HomeClient = dynamic(
+  () => import("@/components/features/vibe/HomeClient"),
+  { ssr: false },
+);
 
 export default function Home() {
-  return (
-    <main className="min-h-screen">
-      <PageContainer>
-        <h1 className="font-heading text-2xl text-ghost">Shadeforge</h1>
-        <p className="mt-2 text-mist">
-          Foundation in place. Phase 1 wires up the AI vibe engine.
-        </p>
-      </PageContainer>
-    </main>
-  );
+  return <HomeClient />;
 }
