@@ -9,7 +9,9 @@
  */
 
 import type * as crons from "../crons.js";
+import type * as looks from "../looks.js";
 import type * as manifest from "../manifest.js";
+import type * as manifestFetch from "../manifestFetch.js";
 import type * as recommendations from "../recommendations.js";
 import type * as users from "../users.js";
 
@@ -21,7 +23,9 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   crons: typeof crons;
+  looks: typeof looks;
   manifest: typeof manifest;
+  manifestFetch: typeof manifestFetch;
   recommendations: typeof recommendations;
   users: typeof users;
 }>;

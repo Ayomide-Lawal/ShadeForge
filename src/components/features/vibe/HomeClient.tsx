@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useAction } from "convex/react";
-import { useUser } from "@clerk/nextjs";
+import Link from "next/link";
+import { useAction, useMutation } from "convex/react";
+import { useClerk, useUser } from "@clerk/nextjs";
 import { api } from "../../../../convex/_generated/api";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { VibeInput } from "@/components/features/vibe/VibeInput";
@@ -48,7 +49,9 @@ function classifyError(err: unknown): string {
 
 export default function HomeClient() {
   const generate = useAction(api.recommendations.generate);
+  const saveLook = useMutation(api.looks.save);
   const { isSignedIn } = useUser();
+  const clerk = useClerk();
   const { toast } = useToast();
 
   const [vibeInput, setVibeInput] = useState("");
@@ -56,6 +59,7 @@ export default function HomeClient() {
     null,
   );
   const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [recommendation, setRecommendation] =
     useState<RecommendationResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -92,13 +96,44 @@ export default function HomeClient() {
     }
   }, [recommendation]);
 
-  const handleSave = () => {
-    if (!isSignedIn) return;
-    toast(
-      "Vault saving lands in Phase 2 — the look is still on screen.",
-      "default",
-    );
-  };
+  const handleSave = useCallback(async () => {
+    if (!recommendation || !guardianClass) return;
+
+    // Unauthenticated → open Clerk sign-in modal. Recommendation stays in
+    // state, so the user can click Save again after signing in.
+    if (!isSignedIn) {
+      clerk.openSignIn?.();
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      await saveLook({
+        name: recommendation.lookName,
+        guardianClass,
+        vibePrompt: vibeInput.trim(),
+        styleRationale: recommendation.styleRationale,
+        colorPalette: recommendation.colorPalette,
+        armorSlots: recommendation.armorSlots,
+      });
+      toast(
+        <span>
+          Saved. {recommendation.lookName} is yours now.{" "}
+          <Link
+            href="/vault"
+            className="underline underline-offset-2 hover:text-ember"
+          >
+            View in Vault
+          </Link>
+        </span>,
+        "success",
+      );
+    } catch {
+      toast("Save failed. Try again.", "error");
+    } finally {
+      setIsSaving(false);
+    }
+  }, [recommendation, guardianClass, vibeInput, isSignedIn, clerk, saveLook, toast]);
 
   return (
     <main className="min-h-screen pb-20">
@@ -163,6 +198,7 @@ export default function HomeClient() {
               <RecommendationCard
                 recommendation={recommendation}
                 guardianClass={guardianClass}
+                isSaving={isSaving}
                 onSave={handleSave}
                 onTryAgain={handleGenerate}
               />

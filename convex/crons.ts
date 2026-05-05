@@ -6,7 +6,7 @@ const crons = cronJobs();
 crons.weekly(
   "refresh-bungie-manifest",
   { dayOfWeek: "sunday", hourUTC: 3, minuteUTC: 0 },
-  internal.manifest.fetchAndCache,
+  internal.manifestFetch.fetchAndCache,
 );
 
 export default crons;

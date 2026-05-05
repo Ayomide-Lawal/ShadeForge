@@ -5,3 +5,4 @@ export { Skeleton } from "./Skeleton";
 export { Input } from "./Input";
 export { ToastProvider, useToast } from "./Toast";
 export type { ToastVariant } from "./Toast";
+export { ConfirmDialog } from "./ConfirmDialog";
