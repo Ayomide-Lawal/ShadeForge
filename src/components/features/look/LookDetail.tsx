@@ -7,13 +7,15 @@ import {
   useRef,
   useState,
 } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation } from "convex/react";
-import { Trash2 } from "lucide-react";
+import { Copy, Trash2 } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Badge, Button, ConfirmDialog, useToast } from "@/components/ui";
 import { ArmorSlotRow } from "@/components/features/look/ArmorSlotRow";
+import { ForgeButton } from "@/components/features/community/ForgeButton";
 import { cn } from "@/lib/utils";
 import type { GuardianClass, LookArmorSlot } from "@/lib/types";
 
@@ -36,7 +38,9 @@ type LookDetailLook = {
   isOwner: boolean;
   ownerUsername: string;
   forgedFromId?: Id<"looks">;
+  forgedFromUsername?: string | null;
   forgeCount: number;
+  isPublic: boolean;
 };
 
 type LookDetailProps = {
@@ -48,6 +52,7 @@ export function LookDetail({ look }: LookDetailProps) {
   const { toast } = useToast();
   const renameLook = useMutation(api.looks.rename);
   const deleteLook = useMutation(api.looks.remove);
+  const togglePublic = useMutation(api.looks.togglePublic);
 
   // pendingName holds the in-flight rename so we render optimistically while
   // the mutation lands; when null, we render the server-side `look.name`.
@@ -56,6 +61,11 @@ export function LookDetail({ look }: LookDetailProps) {
   const [draft, setDraft] = useState(look.name);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [pendingPublic, setPendingPublic] = useState<boolean | null>(null);
+  const [shareBusy, setShareBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const isPublic = pendingPublic ?? look.isPublic;
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -111,6 +121,39 @@ export function LookDetail({ look }: LookDetailProps) {
       cancelEdit();
     }
   };
+
+  const onToggleShare = useCallback(async () => {
+    if (shareBusy) return;
+    const next = !isPublic;
+    setPendingPublic(next);
+    setShareBusy(true);
+    try {
+      await togglePublic({ id: look._id });
+      toast(
+        next
+          ? "Now visible in the community feed."
+          : "Removed from the community feed.",
+        "success",
+      );
+    } catch {
+      setPendingPublic(isPublic);
+      toast("Couldn't update sharing. Try again.", "error");
+    } finally {
+      setShareBusy(false);
+    }
+  }, [shareBusy, isPublic, togglePublic, look._id, toast]);
+
+  const onCopyShareUrl = useCallback(async () => {
+    if (typeof window === "undefined") return;
+    const url = `${window.location.origin}/look/${look._id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast("Couldn't copy link.", "error");
+    }
+  }, [look._id, toast]);
 
   const onConfirmDelete = useCallback(async () => {
     setDeleting(true);
@@ -174,6 +217,11 @@ export function LookDetail({ look }: LookDetailProps) {
                 </>
               ) : null}
             </p>
+            {look.forgedFromUsername ? (
+              <p className="mt-1 text-xs text-fade">
+                Forged from @{look.forgedFromUsername}
+              </p>
+            ) : null}
           </div>
           <Badge variant={CLASS_BADGE[look.guardianClass]}>
             {look.guardianClass}
@@ -223,17 +271,31 @@ export function LookDetail({ look }: LookDetailProps) {
             >
               Rename
             </Button>
-            <button
-              type="button"
-              disabled
-              title="Sharing lands in Phase 3"
-              className={cn(
-                "rounded-button border border-edge bg-lift px-6 py-3 text-base font-medium text-fade",
-                "cursor-not-allowed opacity-60",
-              )}
-            >
-              Share to Community (soon)
-            </button>
+
+            <ShareToggle
+              isPublic={isPublic}
+              busy={shareBusy}
+              onToggle={() => void onToggleShare()}
+            />
+
+            {isPublic ? (
+              <button
+                type="button"
+                onClick={() => void onCopyShareUrl()}
+                className={cn(
+                  "inline-flex items-center justify-center gap-2 rounded-button border border-edge bg-lift px-4 py-2 text-sm text-mist transition duration-base",
+                  "hover:text-ghost focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge",
+                )}
+              >
+                <Copy size={14} aria-hidden />
+                {copied ? "Copied" : "Copy share link"}
+              </button>
+            ) : null}
+
+            {isPublic ? (
+              <ForgeButton sourceId={look._id} fullWidth />
+            ) : null}
+
             <Button
               variant="secondary"
               fullWidth
@@ -244,18 +306,16 @@ export function LookDetail({ look }: LookDetailProps) {
               Delete Look
             </Button>
           </>
+        ) : isPublic ? (
+          <ForgeButton sourceId={look._id} variant="primary" fullWidth />
         ) : (
-          <button
-            type="button"
-            disabled
-            title="Forge This lands in Phase 3"
-            className={cn(
-              "rounded-button border border-edge bg-lift px-6 py-3 text-base font-medium text-fade",
-              "cursor-not-allowed opacity-60",
-            )}
-          >
-            Forge This (soon)
-          </button>
+          <p className="text-sm text-mist">
+            This look isn&rsquo;t shared.{" "}
+            <Link href="/forge" className="underline hover:text-ember">
+              Browse the community
+            </Link>
+            .
+          </p>
         )}
       </aside>
 
@@ -272,5 +332,52 @@ export function LookDetail({ look }: LookDetailProps) {
         onConfirm={() => void onConfirmDelete()}
       />
     </div>
+  );
+}
+
+function ShareToggle({
+  isPublic,
+  busy,
+  onToggle,
+}: {
+  isPublic: boolean;
+  busy: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={isPublic}
+      aria-label="Share to Community"
+      onClick={onToggle}
+      disabled={busy}
+      className={cn(
+        "flex items-center justify-between gap-3 rounded-button border bg-lift px-4 py-3 text-sm transition duration-base",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge",
+        "disabled:cursor-not-allowed disabled:opacity-60",
+        isPublic
+          ? "border-forge text-ghost"
+          : "border-edge text-mist hover:text-ghost",
+      )}
+    >
+      <span className="font-medium">
+        {isPublic ? "Shared" : "Share to Community"}
+      </span>
+      <span
+        aria-hidden
+        className={cn(
+          "relative h-5 w-9 rounded-pill border transition-colors duration-base",
+          isPublic ? "border-forge bg-forge" : "border-edge bg-deep",
+        )}
+      >
+        <span
+          className={cn(
+            "absolute top-0.5 h-3.5 w-3.5 rounded-pill bg-ghost transition-all duration-base",
+            isPublic ? "left-[18px]" : "left-0.5",
+          )}
+        />
+      </span>
+    </button>
   );
 }

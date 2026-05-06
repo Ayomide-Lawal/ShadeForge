@@ -1,14 +1,13 @@
-import { PageContainer } from "@/components/layout/PageContainer";
+"use client";
+
+import dynamic from "next/dynamic";
+
+// Convex hooks need providers — same SSR-skip pattern as homepage and vault.
+const CommunityFeedClient = dynamic(
+  () => import("@/components/features/community/CommunityFeedClient"),
+  { ssr: false },
+);
 
 export default function ForgePage() {
-  return (
-    <main className="min-h-screen">
-      <PageContainer>
-        <h1 className="font-heading text-3xl text-ghost">Community Forge</h1>
-        <p className="mt-2 text-mist">
-          Looks shared by Guardians everywhere — coming in Phase 3.
-        </p>
-      </PageContainer>
-    </main>
-  );
+  return <CommunityFeedClient />;
 }

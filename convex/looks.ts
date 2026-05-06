@@ -1,4 +1,5 @@
 import { v, ConvexError } from "convex/values";
+import { paginationOptsValidator } from "convex/server";
 import { mutation, query } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 
@@ -143,11 +144,23 @@ export const getById = query({
       return null;
     }
 
+    // Resolve forged-from attribution if present, so the detail page can
+    // show "Forged from @username" without an extra round trip.
+    let forgedFromUsername: string | null = null;
+    if (look.forgedFromId) {
+      const source = await ctx.db.get(look.forgedFromId);
+      if (source) {
+        const sourceOwner = await ctx.db.get(source.userId);
+        forgedFromUsername = sourceOwner?.username ?? null;
+      }
+    }
+
     return {
       ...look,
       isOwner,
       ownerUsername: owner.username,
       ownerClerkId: owner.clerkId,
+      forgedFromUsername,
     };
   },
 });
@@ -179,6 +192,100 @@ export const remove = mutation({
     const look = await assertOwnedLook(ctx, id, identity.subject);
     await ctx.db.delete(look._id);
     return null;
+  },
+});
+
+export const togglePublic = mutation({
+  args: { id: v.id("looks") },
+  handler: async (ctx, { id }) => {
+    const identity = await requireUser(ctx);
+    const look = await assertOwnedLook(ctx, id, identity.subject);
+    await ctx.db.patch(look._id, {
+      isPublic: !look.isPublic,
+      updatedAt: Date.now(),
+    });
+    return null;
+  },
+});
+
+export const forge = mutation({
+  args: { sourceId: v.id("looks") },
+  handler: async (ctx, { sourceId }) => {
+    const identity = await requireUser(ctx);
+
+    const source = await ctx.db.get(sourceId);
+    if (!source) throw new ConvexError("Source look not found");
+
+    const sourceOwner = await ctx.db.get(source.userId);
+    const isSourceOwner = sourceOwner?.clerkId === identity.subject;
+    // You can forge any public look — or your own private look, in case the
+    // owner toggled it private right before clicking Forge on their detail page.
+    if (!source.isPublic && !isSourceOwner) {
+      throw new ConvexError("Look is not shared");
+    }
+
+    const me = await ctx.db
+      .query("users")
+      .withIndex("by_clerk_id", (q) => q.eq("clerkId", identity.subject))
+      .first();
+    if (!me) {
+      throw new ConvexError("User record missing — re-sign in to provision it");
+    }
+
+    const now = Date.now();
+    const newId = await ctx.db.insert("looks", {
+      userId: me._id,
+      name: source.name,
+      guardianClass: source.guardianClass,
+      vibePrompt: source.vibePrompt,
+      styleRationale: source.styleRationale,
+      colorPalette: source.colorPalette,
+      armorSlots: source.armorSlots,
+      isPublic: false,
+      forgedFromId: source._id,
+      forgeCount: 0,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await ctx.db.patch(source._id, {
+      forgeCount: source.forgeCount + 1,
+    });
+
+    return newId;
+  },
+});
+
+export const communityFeed = query({
+  args: {
+    paginationOpts: paginationOptsValidator,
+    sortBy: v.optional(v.union(v.literal("newest"), v.literal("popular"))),
+  },
+  handler: async (ctx, { paginationOpts, sortBy }) => {
+    // Popular sort is deferred to Phase 5 (TASK-046). For now, fall through
+    // to newest so the UI toggle doesn't break.
+    void sortBy;
+
+    const result = await ctx.db
+      .query("looks")
+      .withIndex("by_public_created", (q) => q.eq("isPublic", true))
+      .order("desc")
+      .paginate(paginationOpts);
+
+    const userIds = Array.from(new Set(result.page.map((l) => l.userId)));
+    const owners = await Promise.all(userIds.map((id) => ctx.db.get(id)));
+    const usernameByUserId = new Map<Id<"users">, string>();
+    for (const owner of owners) {
+      if (owner) usernameByUserId.set(owner._id, owner.username);
+    }
+
+    return {
+      ...result,
+      page: result.page.map((look) => ({
+        ...look,
+        ownerUsername: usernameByUserId.get(look.userId) ?? "Guardian",
+      })),
+    };
   },
 });
 
