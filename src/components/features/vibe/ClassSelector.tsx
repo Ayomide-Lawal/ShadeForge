@@ -33,7 +33,7 @@ export function ClassSelector({
             disabled={disabled}
             onClick={() => onChange(cls)}
             className={cn(
-              "rounded-button border px-5 py-2.5 text-sm font-medium transition-colors duration-fast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge",
+              "min-h-11 rounded-button border px-5 py-2.5 text-sm font-medium transition-colors duration-fast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge",
               isSelected
                 ? "border-forge bg-forge text-white"
                 : "border-edge bg-deep text-mist hover:bg-lift",

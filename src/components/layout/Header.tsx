@@ -14,7 +14,7 @@ export function Header() {
       <div className="mx-auto flex h-full max-w-content items-center justify-between px-6 md:px-12">
         <Link
           href="/"
-          className="font-heading text-xl font-semibold text-ghost"
+          className="rounded-sm font-heading text-xl font-semibold text-ghost focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge"
         >
           Shadeforge
         </Link>
@@ -37,7 +37,7 @@ function AuthArea() {
         <SignInButton mode="modal">
           <button
             type="button"
-            className="rounded-button border border-edge px-4 py-2 text-sm font-medium text-ghost transition-colors duration-fast hover:bg-lift"
+            className="rounded-button border border-edge px-4 py-2 text-sm font-medium text-ghost transition-colors duration-fast hover:bg-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge"
           >
             Sign in
           </button>

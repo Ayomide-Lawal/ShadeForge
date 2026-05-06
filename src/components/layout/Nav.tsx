@@ -14,7 +14,7 @@ export function Nav() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Primary" className="flex items-center gap-6">
+    <nav aria-label="Primary" className="flex items-center gap-4 sm:gap-6">
       {links.map((link) => {
         const isActive =
           link.href === "/"
@@ -24,8 +24,10 @@ export function Nav() {
           <Link
             key={link.href}
             href={link.href}
+            aria-current={isActive ? "page" : undefined}
             className={cn(
-              "text-sm font-medium transition-colors duration-fast",
+              "rounded-sm text-sm font-medium transition-colors duration-fast",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge",
               isActive
                 ? "text-forge"
                 : "text-mist hover:text-ghost",

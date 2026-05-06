@@ -13,6 +13,10 @@ import {
   RecommendationCardSkeleton,
 } from "@/components/features/vibe/RecommendationCard";
 import { Button, useToast } from "@/components/ui";
+import { Hero } from "@/components/features/landing/Hero";
+import { ValueProps } from "@/components/features/landing/ValueProps";
+import { HowItWorks } from "@/components/features/landing/HowItWorks";
+import { trackEvent } from "@/lib/analytics";
 import type { GuardianClass, RecommendationResult } from "@/lib/types";
 
 const ACTION_TIMEOUT_MS = 12_000;
@@ -65,6 +69,11 @@ export default function HomeClient() {
   const [error, setError] = useState<string | null>(null);
 
   const resultRef = useRef<HTMLDivElement>(null);
+  const vibeRef = useRef<HTMLDivElement>(null);
+
+  const scrollToVibe = useCallback(() => {
+    vibeRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
 
   const canGenerate =
     vibeInput.trim().length > 0 && guardianClass !== null && !isLoading;
@@ -80,6 +89,7 @@ export default function HomeClient() {
         ACTION_TIMEOUT_MS,
       );
       setRecommendation(result as RecommendationResult);
+      trackEvent("recommendation_generated", { guardianClass });
     } catch (err) {
       setError(classifyError(err));
     } finally {
@@ -116,6 +126,7 @@ export default function HomeClient() {
         colorPalette: recommendation.colorPalette,
         armorSlots: recommendation.armorSlots,
       });
+      trackEvent("look_saved", { guardianClass });
       toast(
         <span>
           Saved. {recommendation.lookName} is yours now.{" "}
@@ -138,11 +149,16 @@ export default function HomeClient() {
   return (
     <main className="min-h-screen pb-20">
       <PageContainer>
-        <section className="mx-auto flex max-w-2xl flex-col items-stretch pt-12">
+        <Hero onScrollToVibe={scrollToVibe} />
+
+        <section
+          ref={vibeRef}
+          className="mx-auto mt-24 flex max-w-2xl flex-col items-stretch scroll-mt-24"
+        >
           <header className="mb-10 text-center">
-            <h1 className="font-heading text-3xl text-ghost sm:text-4xl">
+            <h2 className="font-heading text-3xl text-ghost sm:text-4xl">
               What&rsquo;s your Guardian&rsquo;s vibe?
-            </h1>
+            </h2>
             <p className="mt-2 text-mist">
               Describe an aesthetic. Pick a class. Forge a look.
             </p>
@@ -205,6 +221,9 @@ export default function HomeClient() {
             ) : null}
           </div>
         </section>
+
+        <ValueProps />
+        <HowItWorks />
       </PageContainer>
     </main>
   );

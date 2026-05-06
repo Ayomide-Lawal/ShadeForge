@@ -54,7 +54,7 @@ export function VibeInput({
           "w-full resize-none border-0 border-b border-edge bg-transparent px-0 py-4 text-lg text-ghost placeholder:text-fade focus:border-forge focus:outline-none disabled:opacity-50",
         )}
       />
-      <div className="mt-2 flex justify-end">
+      <div className="mt-2 flex justify-end" aria-live="polite">
         {showCounter ? (
           <span className="font-mono text-xs text-mist">
             {value.length} / {VIBE_MAX_CHARS}

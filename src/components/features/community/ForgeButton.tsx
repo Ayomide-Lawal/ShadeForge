@@ -8,6 +8,7 @@ import { Hammer } from "lucide-react";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { Button, useToast } from "@/components/ui";
+import { trackEvent } from "@/lib/analytics";
 
 type ForgeButtonProps = {
   sourceId: Id<"looks">;
@@ -36,6 +37,7 @@ export function ForgeButton({
     setBusy(true);
     try {
       const newId = await forge({ sourceId });
+      trackEvent("look_forged");
       const message: ReactNode = (
         <span>
           Forged. Now in your vault.{" "}
