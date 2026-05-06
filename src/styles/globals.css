@@ -1,0 +1,118 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap");
+@import "tailwindcss";
+
+@theme {
+  /* Brand color palette — used as bg-void, text-ghost, border-edge, etc. */
+  --color-void: #0a0a0f;
+  --color-deep: #13131a;
+  --color-lift: #1c1c26;
+  --color-edge: #2a2a38;
+  --color-ghost: #f0f0f5;
+  --color-mist: #8a8a9a;
+  --color-fade: #55556a;
+  --color-forge: #e8825a;
+  --color-ember: #f0956d;
+  --color-radiant: #5db87a;
+  --color-solar: #e8b45a;
+  --color-crimson: #e05a5a;
+
+  /* Font families */
+  --font-heading: "Inter", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --font-sans: "Inter", sans-serif;
+
+  /* Type scale: size + matching line-height */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.3;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 1.2;
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 1.1;
+
+  /* Radius scale — rounded-card, rounded-button, rounded-pill, rounded-image */
+  --radius-card: 12px;
+  --radius-button: 8px;
+  --radius-pill: 9999px;
+  --radius-image: 8px;
+
+  /* Shadows */
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-raised: 0 4px 16px rgba(0, 0, 0, 0.5);
+
+  /* Transition durations — duration-fast, duration-base */
+  --transition-duration-fast: 150ms;
+  --transition-duration-base: 200ms;
+
+  /* Max content width — max-w-content */
+  --container-content: 1280px;
+}
+
+:root {
+  /* Semantic color aliases for direct CSS var consumption */
+  --color-bg: var(--color-void);
+  --color-surface: var(--color-deep);
+  --color-surface-raised: var(--color-lift);
+  --color-border: var(--color-edge);
+  --color-text-primary: var(--color-ghost);
+  --color-text-secondary: var(--color-mist);
+  --color-text-tertiary: var(--color-fade);
+  --color-accent: var(--color-forge);
+  --color-accent-hover: var(--color-ember);
+  --color-success: var(--color-radiant);
+  --color-warning: var(--color-solar);
+  --color-error: var(--color-crimson);
+
+  /* Spacing scale (matches default Tailwind 4px-base — exposed for direct CSS use) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* Full transition shorthands including easing */
+  --transition-fast: 150ms ease-out;
+  --transition-base: 200ms ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.6;
+}
